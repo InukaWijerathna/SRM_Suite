@@ -1,4 +1,4 @@
-import type { AttendanceEntry, AttendanceStatus, ChildRecord, OrgConfig, Session } from '../types';
+import type { AttendanceEntry, AttendanceStatus, ChildRecord, OrgConfig, Session, HistorySnapshot } from '../types';
 import { dayKey } from '../lib/time';
 
 // Everything the app needs to keep working with zero connectivity lives in localStorage:
@@ -11,6 +11,7 @@ const KEYS = {
   prefs: 'sat.prefs.v1',
   orgConfig: 'sat.org_config.v1',
   session: 'sat.session.v1',
+  history: 'sat.attendance_history.v1',
 } as const;
 
 function read<T>(key: string): T | null {
@@ -125,6 +126,7 @@ export function clearOrgScopedData() {
     localStorage.removeItem(KEYS.queue);
     localStorage.removeItem(KEYS.synced);
     localStorage.removeItem(KEYS.session);
+    localStorage.removeItem(KEYS.history);
   } catch {
     /* storage blocked: nothing was cached to begin with */
   }
@@ -136,3 +138,10 @@ export const EMPTY_SESSION: Session = { username: null, role: null, token: null,
 
 export const loadSession = (): Session => ({ ...EMPTY_SESSION, ...read<Partial<Session>>(KEYS.session) });
 export const saveSession = (session: Session) => write(KEYS.session, session);
+
+export function loadHistory(scriptUrl: string): HistorySnapshot | null {
+  const cached = read<HistorySnapshot>(KEYS.history);
+  return cached && cached.scriptUrl === scriptUrl && Array.isArray(cached.entries) &&
+    typeof cached.timeZone === 'string' && typeof cached.fetchedAt === 'string' ? cached : null;
+}
+export const saveHistory = (snapshot: HistorySnapshot) => write(KEYS.history, snapshot);

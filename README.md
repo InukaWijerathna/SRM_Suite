@@ -10,7 +10,7 @@ Offline-first attendance, QR check-in and a student/health directory. React 18 +
 
 A new installation contains no organization's Sheet connection, student roster, or signed-in account. Settings opens on first launch. If you close it, tap **Configure** in the center of the home screen to reopen it from the left. After the administrator saves a valid connection, sign in to download the student roster. Installing an update with the same package and signing certificate preserves existing app data; it does not simulate a fresh installation.
 
-The header shows the signed-in username and role. Tap the logo or account label to open the left panel, which contains **Settings & connection**, connection/sync status, and **Log out**. Settings opens as a full-height panel from the left. Editors navigate using the bottom **Home**, **Attendance**, and **Scanner** tabs. Viewers have directory access only. The left panel does not repeat these navigation tabs.
+The header shows the signed-in username and role. Tap the logo or account label to open the left panel, which contains **Settings & connection**, connection/sync status, and **Log out**. Settings opens as a full-height panel from the left. Editors navigate using the bottom **Home**, **Attendance**, **Scanner**, and **History** tabs. Viewers have Home and read-only History access. The left panel does not repeat these navigation tabs.
 
 Login includes a Show/Hide password control and does not open the keyboard automatically. An empty connected sheet shows **No students yet**. The attendance submit footer stays above the bottom navigation.
 
@@ -191,3 +191,14 @@ No real Sheet URLs, API keys, account passwords, signing keys, emulator backups,
 ### Publishing the prepared beta
 
 The prepared artifacts live in ignored `.tools/releases/v0.3.0-beta/`. From an authenticated PowerShell terminal, run `./scripts/publish-release.ps1` to verify checksums, commit the reviewed files, push main and the beta tag, and create the GitHub prerelease. The script stops for unexpected changed files, remote commits not integrated locally, or an existing release; it does not overwrite tags or release assets. It requires working `gh` authentication in the terminal where it is run. Credentials and signing keys are never committed or uploaded.
+
+
+## Attendance history and percentages
+
+The **History** bottom tab is available to both editors and viewers. It lists every current student (including inactive students), with attendance percentages for an optional From/To range. Saved IDs no longer in the directory remain visible by ID. Select a student for their dated Present/Late/Absent records. **By date** shows every student's mark for a chosen date and labels missing marks **Not marked**. Student profiles also include their own dated attendance section.
+
+Percentage is **(Present + Late) / (Present + Late + Absent) × 100**, rounded to one decimal. A student with no marked days shows a dash, not 0%. Unmarked days are excluded; there is no class calendar from which to infer absences. The most recently appended row for a student/calendar day replaces earlier marks for reporting. Dates and This month presets use the spreadsheet's timezone. Pending unsynced records are excluded until saved.
+
+**Backend update required:** replace and redeploy `apps-script/Code.gs` to add the authenticated `attendanceHistory` action. Existing login protocol 2 remains unchanged. Old deployments show an explicit update message in the History screen. The API reads logs in pages of up to 1,000 rows with a fixed upper row bound for each append-only snapshot; percentages are displayed only after every page loads successfully. Invalid log rows are counted and reported rather than treated as attendance.
+
+History loads on demand and refreshes after sync or through the refresh button. A cached organization-scoped copy can be viewed offline while the existing login session remains valid. Switching organizations clears this cache. Like the roster cache, history contains personal information and remains on-device after logout; consider the storage risks in `SECURITY_ASSESSMENT.md`. Large histories may exceed localStorage capacity; the UI warns if an offline copy cannot be saved.

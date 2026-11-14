@@ -8,7 +8,7 @@ import { backend } from './auth-harness.mjs';
 test('public handshake requires auth protocol 2',()=>{const b=backend();assert.deepEqual(b.get({action:'ping'}),{ok:true,loginRequired:true,authVersion:2});});
 test('all data routes reject unauthenticated requests before reading or writing',()=>{
   const b=backend();
-  for(const action of ['roster','appendAttendance','updateStudent','session']) assert.equal(b.post({action}).code,'AUTH_REQUIRED');
+  for(const action of ['roster','attendanceHistory','appendAttendance','updateStudent','session']) assert.equal(b.post({action}).code,'AUTH_REQUIRED');
   assert.equal(b.get({action:'roster'}).code,'AUTH_REQUIRED');
   assert.deepEqual(b.counts(),{reads:0,writes:0});
 });
@@ -63,4 +63,20 @@ test('malformed session verification cannot unlock the client',async()=>{
     globalThis.fetch=async()=>Response.json(body);
     await assert.rejects(api.validateSession(config),e=>e.kind==='auth');
   }
+});
+
+
+test('history client loads every page before returning a snapshot',async()=>{
+ globalThis.__authTestSession=validSession();const calls=[];
+ globalThis.fetch=async(_,init)=>{const body=JSON.parse(init.body);calls.push(body);const page=calls.length===1?{entries:[{logId:'one',childId:'A',timestamp:'2026-11-14T08:00:00Z',status:'Present',date:'2026-11-14',rowNumber:2}],nextCursor:3,snapshotRow:3,timeZone:'Asia/Colombo',skippedRows:0}:{entries:[{logId:'two',childId:'A',timestamp:'2026-11-14T09:00:00Z',status:'Absent',date:'2026-11-14',rowNumber:3}],nextCursor:null,snapshotRow:3,timeZone:'Asia/Colombo',skippedRows:0};return Response.json({ok:true,...page});};
+ const result=await api.fetchAttendanceHistory(config);assert.equal(result.entries.length,2);assert.equal(calls[1].snapshotRow,3);assert.equal(calls[1].cursor,3);assert.equal(calls[0].token,globalThis.__authTestSession.token);
+});
+test('history client never returns partial data when a later page fails',async()=>{
+ globalThis.__authTestSession=validSession();let calls=0;
+ globalThis.fetch=async()=>{calls++;return Response.json(calls===1?{ok:true,entries:[],nextCursor:3,snapshotRow:3,timeZone:'Asia/Colombo',skippedRows:0}:{ok:false,error:'Sheet unavailable'});};
+ await assert.rejects(api.fetchAttendanceHistory(config),/Sheet unavailable/);
+});
+test('history client handles unsupported backend and invalid pagination',async()=>{
+ globalThis.__authTestSession=validSession();globalThis.fetch=async()=>Response.json({ok:false,error:'Unknown action'});await assert.rejects(api.fetchAttendanceHistory(config),/Update the Apps Script/);
+ globalThis.fetch=async()=>Response.json({ok:true,entries:[],nextCursor:2,snapshotRow:3,timeZone:'Asia/Colombo',skippedRows:0});await assert.rejects(api.fetchAttendanceHistory(config),/pagination is invalid/);
 });

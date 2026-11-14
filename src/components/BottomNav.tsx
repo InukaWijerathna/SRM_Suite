@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from 'react';
 import { useApp } from '../context/AppContext';
-import { ClipboardCheck, QrCode, Users, type LucideIcon } from 'lucide-react';
+import { ClipboardCheck, History, QrCode, Users, type LucideIcon } from 'lucide-react';
 import type { TabId } from '../types';
 import { cn } from '../lib/cn';
 
@@ -14,6 +14,7 @@ const NAV_ITEMS: NavDef[] = [
   { id: 'directory', label: 'Home', icon: Users },
   { id: 'attendance', label: 'Attendance', icon: ClipboardCheck },
   { id: 'scanner', label: 'Scanner', icon: QrCode },
+  { id: 'history', label: 'History', icon: History },
 ];
 
 interface BottomNavProps {
@@ -23,7 +24,7 @@ interface BottomNavProps {
 
 /** Fixed bottom tab bar: the app's primary navigation, styled after a dashboard-app bottom bar. */
 export function BottomNav({ tab, onTabChange }: BottomNavProps) {
-  const { canEdit } = useApp();
+  const { canEdit, isLive } = useApp();
   const navRef = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
     const nav = navRef.current;
@@ -45,7 +46,7 @@ export function BottomNav({ tab, onTabChange }: BottomNavProps) {
       className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-2px_12px_rgba(15,23,42,0.06)]"
     >
       <div className="mx-auto flex max-w-3xl items-stretch">
-        {NAV_ITEMS.filter(item => canEdit || item.id === 'directory').map(({ id, label, icon: Icon }) => {
+        {NAV_ITEMS.filter(item => canEdit || item.id === 'directory' || (isLive && item.id === 'history')).map(({ id, label, icon: Icon }) => {
           const active = tab === id;
           return (
             <button

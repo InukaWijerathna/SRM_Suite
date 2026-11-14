@@ -7,6 +7,11 @@
  *   POST { action: "roster", token, key? }
  *        -> { ok, master: [...children_master rows], health: [...health_and_conditions rows] }
  *
+ *   POST { action: "attendanceHistory", token, key?, cursor?, snapshotRow? }
+ *        -> { ok, entries: [{logId, childId, timestamp, status, date, rowNumber}],
+ *             nextCursor, snapshotRow, timeZone, skippedRows }
+ *        Read-only for viewers and editors; dates use the spreadsheet timezone.
+ *
  *   POST { action: "appendAttendance", token, key?, entries: [{log_id, timestamp, child_id, attendance_status}] }
  *        -> { ok, appended, duplicates }
  *
@@ -81,6 +86,7 @@ function doPost(e) {
     if (body.action === 'login') return login_(body.username, body.password);
     var session = requireSession_(body.token, body.action === 'appendAttendance' || body.action === 'updateStudent');
     if (body.action === 'roster') return roster_();
+    if (body.action === 'attendanceHistory') return attendanceHistory_(body.cursor, body.snapshotRow);
     if (body.action === 'session') return { ok: true, username: session.username, role: session.role, expiresAt: session.expiresAt };
     if (body.action === 'logout') {
       CacheService.getScriptCache().remove('session:' + sha256Hex_(body.token));
@@ -94,6 +100,40 @@ function doPost(e) {
 
 function roster_() {
   return { ok: true, master: readRows_(SHEETS.master), health: readRows_(SHEETS.health, true), generatedAt: new Date().toISOString() };
+}
+
+/** Paginate a fixed snapshot of the log, retaining sheet row order for corrections. */
+function attendanceHistory_(cursor, snapshotRow) {
+  var ss = getSpreadsheet_();
+  var timeZone = ss.getSpreadsheetTimeZone();
+  var sheet = ss.getSheetByName(SHEETS.logs);
+  var lastRow = sheet ? Math.max(1, sheet.getLastRow()) : 1;
+  var start = cursor === undefined ? 2 : cursor;
+  var end = snapshotRow === undefined ? lastRow : snapshotRow;
+  if (typeof start !== 'number' || !isFinite(start) || Math.floor(start) !== start || start < 2 ||
+      typeof end !== 'number' || !isFinite(end) || Math.floor(end) !== end || end < 1 || end > lastRow || start > end + 1) {
+    throw new Error('Invalid history cursor or snapshot. Refresh attendance history.');
+  }
+  if (start > end) return { ok: true, entries: [], nextCursor: null, snapshotRow: end, timeZone: timeZone, skippedRows: 0 };
+  var headers = readHeaders_(sheet);
+  var columns = LOG_HEADERS.map(function (name) { return headers.indexOf(name); });
+  if (columns.some(function (col) { return col < 0; })) throw new Error('attendance_logs is missing required headers');
+  var count = Math.min(1000, end - start + 1);
+  var values = sheet.getRange(start, 1, count, headers.length).getValues();
+  var entries = [];
+  var skipped = 0;
+  values.forEach(function (row, offset) {
+    var logId = String(row[columns[0]] || '').trim();
+    var rawTimestamp = row[columns[1]];
+    var childId = String(row[columns[2]] || '').trim().toUpperCase().replace(/\s+/g, '');
+    var status = String(row[columns[3]] || '').trim();
+    var date = new Date(rawTimestamp);
+    if (!logId || !childId || !rawTimestamp || isNaN(date.getTime()) || VALID_STATUSES.indexOf(status) < 0) { skipped++; return; }
+    entries.push({ logId: logId, childId: childId, timestamp: date.toISOString(), status: status,
+      date: Utilities.formatDate(date, timeZone, 'yyyy-MM-dd'), rowNumber: start + offset });
+  });
+  return { ok: true, entries: entries, nextCursor: start + count <= end ? start + count : null,
+    snapshotRow: end, timeZone: timeZone, skippedRows: skipped };
 }
 
 function authError_(message, code) {

@@ -13,6 +13,7 @@ export function backend(role = 'editor') {
   const ctx = vm.createContext({ Date: TestDate, console,
     CacheService: { getScriptCache: () => ({get: k => cache.get(k), put: (k,v) => cache.set(k,v), remove: k => cache.delete(k)}) },
     Utilities: { DigestAlgorithm: {SHA_256: 'sha256'}, Charset: {UTF_8: 'utf8'}, getUuid: crypto.randomUUID,
+      formatDate: (date,timeZone) => { const parts=new Intl.DateTimeFormat('en-CA',{timeZone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(date); const get=k=>parts.find(p=>p.type===k).value; return `${get('year')}-${get('month')}-${get('day')}`; },
       computeDigest: (_,text) => [...crypto.createHash('sha256').update(text).digest()] },
     PropertiesService: {getScriptProperties: () => ({getProperty: () => null})},
     ContentService: {MimeType:{JSON:'json'}, createTextOutput: text => ({setMimeType: () => JSON.parse(text)})},

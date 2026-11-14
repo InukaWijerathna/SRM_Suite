@@ -112,7 +112,7 @@ export interface SubmitResult {
   duplicates: number;
 }
 
-export type TabId = 'directory' | 'attendance' | 'scanner';
+export type TabId = 'directory' | 'attendance' | 'scanner' | 'history';
 
 export type SyncState = 'idle' | 'syncing' | 'error';
 
@@ -160,4 +160,26 @@ export interface Session {
   scriptUrl: string | null;
   /** null when signed out. */
   role: Role | null;
+}
+
+/** A saved attendance log with its calendar date in the spreadsheet's timezone. */
+export interface HistoryEntry extends AttendanceEntry {
+  date: string;
+  rowNumber: number;
+}
+
+export interface HistorySnapshot {
+  scriptUrl: string;
+  entries: HistoryEntry[];
+  timeZone: string;
+  fetchedAt: string;
+  skippedRows: number;
+}
+
+export interface HistoryPage {
+  entries: HistoryEntry[];
+  nextCursor: number | null;
+  snapshotRow: number;
+  timeZone: string;
+  skippedRows: number;
 }

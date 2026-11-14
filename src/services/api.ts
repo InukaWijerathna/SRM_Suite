@@ -1,5 +1,5 @@
 import { loadSession } from './storage';
-import type { AttendanceEntry, AttendanceLogRow, OrgConfig, Session, RosterPayload, StudentPatch, SubmitResult } from '../types';
+import type { AttendanceEntry, AttendanceLogRow, OrgConfig, Session, HistoryPage, HistorySnapshot, RosterPayload, StudentPatch, SubmitResult } from '../types';
 
 /**
  * Data access for the Google Sheet. The `OrgConfig` the caller passes in (read from the
@@ -188,4 +188,49 @@ export async function checkLoginRequired(config: OrgConfig): Promise<boolean> {
     throw new ApiError('Update the Apps Script deployment to enable secure sign-in.', 'config');
   }
   return true;
+}
+
+/** Fetch all pages before publishing the snapshot, so percentages never use partial history. */
+export async function fetchAttendanceHistory(config: OrgConfig): Promise<HistorySnapshot> {
+  const entries: HistorySnapshot['entries'] = [];
+  let cursor = 2;
+  let snapshotRow: number | undefined;
+  let timeZone = '';
+  let skippedRows = 0;
+  for (let pageNumber = 0; pageNumber < 10000; pageNumber++) {
+    let page: HistoryPage;
+    try {
+      page = await authRequest<HistoryPage>(config, 'attendanceHistory', { cursor, snapshotRow });
+    } catch (err) {
+      if (err instanceof ApiError && /unknown action/i.test(err.message)) {
+        throw new ApiError('Update the Apps Script deployment to enable attendance history.', 'config');
+      }
+      throw err;
+    }
+    if (!Array.isArray(page.entries) || !Number.isInteger(page.snapshotRow) || page.snapshotRow < 1 ||
+        (snapshotRow !== undefined && page.snapshotRow !== snapshotRow) || typeof page.timeZone !== 'string' ||
+        !page.timeZone || (timeZone && page.timeZone !== timeZone) || !Number.isInteger(page.skippedRows) || page.skippedRows < 0) {
+      throw new ApiError('Attendance history response is incomplete. Refresh to try again.', 'server');
+    }
+    for (const entry of page.entries) {
+      if (!entry || typeof entry.logId !== 'string' || typeof entry.childId !== 'string' || !entry.childId ||
+          !['Present', 'Absent', 'Late'].includes(entry.status) || !/^\d{4}-\d{2}-\d{2}$/.test(entry.date) ||
+          !Number.isInteger(entry.rowNumber) || entry.rowNumber < cursor || entry.rowNumber > page.snapshotRow ||
+          !Number.isFinite(Date.parse(entry.timestamp))) {
+        throw new ApiError('Attendance history contains an invalid record.', 'server');
+      }
+    }
+    entries.push(...page.entries);
+    snapshotRow = page.snapshotRow;
+    timeZone = page.timeZone;
+    skippedRows += page.skippedRows;
+    if (page.nextCursor === null) {
+      return { scriptUrl: config.scriptUrl, entries, timeZone, skippedRows, fetchedAt: new Date().toISOString() };
+    }
+    if (!Number.isInteger(page.nextCursor) || page.nextCursor <= cursor || page.nextCursor > page.snapshotRow) {
+      throw new ApiError('Attendance history pagination is invalid.', 'server');
+    }
+    cursor = page.nextCursor;
+  }
+  throw new ApiError('Attendance history is too large to load safely.', 'server');
 }

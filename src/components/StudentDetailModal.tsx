@@ -8,6 +8,7 @@ import { cn } from '../lib/cn';
 import { useApp } from '../context/AppContext';
 import { useBackHandler } from '../lib/backButton';
 import { Avatar } from './Avatar';
+import { AttendanceHistory } from './AttendanceHistory';
 
 const CATEGORY_LABEL: Record<WeightCategory, { label: string; className: string }> = {
   underweight: { label: 'Underweight', className: 'text-orange-700' },
@@ -169,6 +170,9 @@ export function StudentDetailModal({ child, onClose }: StudentDetailModalProps) 
           <StudentEditForm child={current} onCancel={() => setEditing(false)} onSaved={() => setEditing(false)} />
         ) : (
           <div className="overflow-y-auto overscroll-contain">
+            <Section title="Attendance history">
+              <AttendanceHistory studentId={current.childId} compact />
+            </Section>
             <Section title="Contact">
               {primary || whatsapp ? (
                 <div className="flex flex-col gap-2 sm:flex-row">

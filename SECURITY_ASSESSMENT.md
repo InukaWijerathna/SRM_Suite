@@ -34,7 +34,7 @@ Reference: [Google Range.setValue/setValues](https://developers.google.com/apps-
 
 ### 3. High on shared or compromised devices: readable cached data and bearer tokens
 
-Evidence: `src/services/storage.ts` stores the roster, queue, organization configuration, API key, and session token as JSON in localStorage. `logout` in `src/context/AppContext.tsx` removes the session but leaves cached roster and attendance data. `android/app/src/main/AndroidManifest.xml` enables backups without explicit data-exclusion rules in this manifest.
+Evidence: `src/services/storage.ts` stores the roster, attendance history cache, queue, organization configuration, API key, and session token as JSON in localStorage. `logout` in `src/context/AppContext.tsx` removes the session but leaves cached roster and attendance data. `android/app/src/main/AndroidManifest.xml` enables backups without explicit data-exclusion rules in this manifest.
 
 Impact: the login screen hides data but does not encrypt it. Same-origin script execution, debug access, a compromised device, or an applicable backup/transfer path can expose cached personal/health data and tokens. Backup inclusion was not experimentally established and depends on Android/version and device policy. No XSS exploit or device extraction was demonstrated.
 

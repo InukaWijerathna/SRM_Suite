@@ -9,6 +9,8 @@ import { Settings } from './components/Settings';
 import { Login } from './components/Login';
 import { StudentDirectory } from './components/StudentDirectory';
 import { AttendanceList } from './components/AttendanceList';
+import { AttendanceHistory } from './components/AttendanceHistory';
+import { AttendanceHistoryProvider } from './context/AttendanceHistoryContext';
 import { useBackHandler } from './lib/backButton';
 
 // The QR decoder is the heaviest dependency: load it only when the scanner tab is opened.
@@ -57,6 +59,7 @@ function Shell() {
       >
         {tab === 'directory' && <StudentDirectory onConfigure={() => setSettingsOpen(true)} />}
         {tab === 'attendance' && canEdit && <AttendanceList />}
+        {tab === 'history' && <AttendanceHistory />}
         {scannerOpened && canEdit && (
           <Suspense
             fallback={
@@ -79,7 +82,7 @@ function Shell() {
 /** Gates the app behind Login whenever a real sheet is connected and nobody's signed in. */
 function Gate() {
   const { requiresLogin } = useApp();
-  return requiresLogin ? <Login /> : <Shell />;
+  return requiresLogin ? <Login /> : <AttendanceHistoryProvider><Shell /></AttendanceHistoryProvider>;
 }
 
 export default function App() {
