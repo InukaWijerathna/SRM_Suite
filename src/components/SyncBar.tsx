@@ -24,8 +24,8 @@ export function SyncButton() {
         'flex min-h-touch items-center gap-2 rounded-xl px-3.5 text-sm font-semibold transition',
         'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white',
         pending > 0
-          ? 'bg-white text-brand-700 shadow-sm hover:bg-brand-50'
-          : 'bg-white/15 text-white hover:bg-white/25',
+          ? 'bg-white dark:bg-slate-900 text-brand-700 dark:text-brand-300 shadow-sm hover:bg-brand-50 dark:hover:bg-brand-900/40'
+          : 'bg-white/15 dark:bg-slate-900/15 text-white hover:bg-white/25 dark:hover:bg-slate-900/25',
         busy && 'opacity-80',
       )}
     >
@@ -67,10 +67,10 @@ export function SyncBar() {
     <div
       className={cn(
         'border-t border-white/10 text-xs',
-        tone === 'error' && 'bg-rose-50 text-rose-800',
-        tone === 'ok' && 'bg-emerald-50 text-emerald-800',
-        tone === 'busy' && 'bg-brand-50 text-brand-800',
-        tone === 'neutral' && 'bg-white text-slate-500',
+        tone === 'error' && 'bg-rose-50 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300',
+        tone === 'ok' && 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300',
+        tone === 'busy' && 'bg-brand-50 dark:bg-brand-900/40 text-brand-800 dark:text-brand-100',
+        tone === 'neutral' && 'bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400',
       )}
     >
       <div className="mx-auto flex min-h-9 max-w-3xl items-center justify-between gap-3 px-4 py-1">
@@ -93,7 +93,7 @@ export function SyncBar() {
           <span
             aria-hidden="true"
             className={cn(
-              'relative h-5 w-9 rounded-full bg-slate-300 transition-colors',
+              'relative h-5 w-9 rounded-full bg-slate-300 dark:bg-slate-600 transition-colors',
               'after:absolute after:left-0.5 after:top-0.5 after:h-4 after:w-4 after:rounded-full after:bg-white after:shadow after:transition-transform',
               'peer-checked:bg-emerald-500 peer-checked:after:translate-x-4',
               'peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand-600',

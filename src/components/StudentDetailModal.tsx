@@ -11,9 +11,9 @@ import { Avatar } from './Avatar';
 import { AttendanceHistory } from './AttendanceHistory';
 
 const CATEGORY_LABEL: Record<WeightCategory, { label: string; className: string }> = {
-  underweight: { label: 'Underweight', className: 'text-orange-700' },
-  overweight: { label: 'Overweight', className: 'text-orange-700' },
-  healthy: { label: 'Healthy', className: 'text-emerald-700' },
+  underweight: { label: 'Underweight', className: 'text-orange-700 dark:text-orange-300' },
+  overweight: { label: 'Overweight', className: 'text-orange-700 dark:text-orange-300' },
+  healthy: { label: 'Healthy', className: 'text-emerald-700 dark:text-emerald-300' },
 };
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])';
@@ -25,8 +25,8 @@ interface StudentDetailModalProps {
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="border-t border-slate-100 px-5 py-4">
-      <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-500">{title}</h3>
+    <section className="border-t border-slate-100 dark:border-slate-700 px-5 py-4">
+      <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">{title}</h3>
       {children}
     </section>
   );
@@ -35,19 +35,19 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="min-w-0">
-      <dt className="text-xs text-slate-500">{label}</dt>
-      <dd className="mt-0.5 break-words font-medium text-slate-900">{children || '—'}</dd>
+      <dt className="text-xs text-slate-500 dark:text-slate-400">{label}</dt>
+      <dd className="mt-0.5 break-words font-medium text-slate-900 dark:text-slate-100">{children || '—'}</dd>
     </div>
   );
 }
 
 function Stat({ label, value, unit, className }: { label: string; value?: string; unit?: string; className?: string }) {
   return (
-    <div className="rounded-xl bg-slate-50 p-3 text-center ring-1 ring-slate-200">
-      <p className="text-xs text-slate-500">{label}</p>
-      <p className={cn('mt-0.5 text-lg font-bold tabular-nums text-slate-900', className)}>
+    <div className="rounded-xl bg-slate-50 dark:bg-slate-950 p-3 text-center ring-1 ring-slate-200 dark:ring-slate-700">
+      <p className="text-xs text-slate-500 dark:text-slate-400">{label}</p>
+      <p className={cn('mt-0.5 text-lg font-bold tabular-nums text-slate-900 dark:text-slate-100', className)}>
         {value ?? '—'}
-        {value && unit && <span className="ml-0.5 text-xs font-medium text-slate-500">{unit}</span>}
+        {value && unit && <span className="ml-0.5 text-xs font-medium text-slate-500 dark:text-slate-400">{unit}</span>}
       </p>
     </div>
   );
@@ -122,17 +122,17 @@ export function StudentDetailModal({ child, onClose }: StudentDetailModalProps) 
         role="dialog"
         aria-modal="true"
         aria-labelledby="student-name"
-        className="relative flex max-h-[92dvh] w-full max-w-lg animate-slide-up flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl"
+        className="relative flex max-h-[92dvh] w-full max-w-lg animate-slide-up flex-col overflow-hidden rounded-t-3xl bg-white dark:bg-slate-900 shadow-2xl sm:rounded-3xl"
       >
         <div className="flex items-start gap-4 px-5 pb-4 pt-5">
           <Avatar child={current} size="lg" />
           <div className="min-w-0 flex-1">
-            <h2 id="student-name" className="text-xl font-bold leading-snug text-slate-900">
+            <h2 id="student-name" className="text-xl font-bold leading-snug text-slate-900 dark:text-slate-100">
               {current.fullName}
             </h2>
-            {current.nameLocal && <p className="text-sm text-slate-500">{current.nameLocal}</p>}
-            <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-500">
-              <span className="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-xs font-medium text-slate-600">
+            {current.nameLocal && <p className="text-sm text-slate-500 dark:text-slate-400">{current.nameLocal}</p>}
+            <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-500 dark:text-slate-400">
+              <span className="rounded-md bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 font-mono text-xs font-medium text-slate-600 dark:text-slate-300">
                 {current.childId}
               </span>
               {current.schoolGrade && <span>{humanize(current.schoolGrade)}</span>}
@@ -140,7 +140,7 @@ export function StudentDetailModal({ child, onClose }: StudentDetailModalProps) 
               {age !== undefined && <span>· {age} yrs</span>}
             </p>
             {current.status === 'inactive' && (
-              <span className="mt-1.5 inline-block rounded-md bg-slate-200 px-2 py-0.5 text-xs font-semibold text-slate-600">
+              <span className="mt-1.5 inline-block rounded-md bg-slate-200 dark:bg-slate-700 px-2 py-0.5 text-xs font-semibold text-slate-600 dark:text-slate-300">
                 Inactive
               </span>
             )}
@@ -150,7 +150,7 @@ export function StudentDetailModal({ child, onClose }: StudentDetailModalProps) 
               type="button"
               onClick={() => setEditing(true)}
               aria-label="Edit student"
-              className="-mt-2 flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100"
+              className="-mt-2 flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
             >
               <Pencil className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -160,7 +160,7 @@ export function StudentDetailModal({ child, onClose }: StudentDetailModalProps) 
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="-mr-2 -mt-2 flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100"
+            className="-mr-2 -mt-2 flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
           >
             <X className="h-6 w-6" aria-hidden="true" />
           </button>
@@ -201,7 +201,7 @@ export function StudentDetailModal({ child, onClose }: StudentDetailModalProps) 
                   )}
                 </div>
               ) : (
-                <p className="text-sm text-slate-500">No phone number on record.</p>
+                <p className="text-sm text-slate-500 dark:text-slate-400">No phone number on record.</p>
               )}
             </Section>
 
@@ -216,18 +216,18 @@ export function StudentDetailModal({ child, onClose }: StudentDetailModalProps) 
               <div
                 className={cn(
                   'mt-3 rounded-xl p-3 ring-1 ring-inset',
-                  current.conditions.length ? 'bg-rose-50 ring-rose-200' : 'bg-slate-50 ring-slate-200',
+                  current.conditions.length ? 'bg-rose-50 dark:bg-rose-950/60 ring-rose-200 dark:ring-rose-800' : 'bg-slate-50 dark:bg-slate-950 ring-slate-200 dark:ring-slate-700',
                 )}
               >
-                <p className="text-xs font-semibold text-slate-600">Medical conditions</p>
+                <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">Medical conditions</p>
                 {current.conditions.length ? (
-                  <ul className="mt-1.5 list-inside list-disc text-sm font-medium text-slate-900">
+                  <ul className="mt-1.5 list-inside list-disc text-sm font-medium text-slate-900 dark:text-slate-100">
                     {current.conditions.map((c) => (
                       <li key={c}>{c}</li>
                     ))}
                   </ul>
                 ) : (
-                  <p className="mt-1 text-sm text-slate-600">None recorded.</p>
+                  <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">None recorded.</p>
                 )}
               </div>
             </Section>
@@ -245,16 +245,16 @@ export function StudentDetailModal({ child, onClose }: StudentDetailModalProps) 
             </Section>
 
             <Section title="Address">
-              <p className="flex items-start gap-2 text-sm font-medium text-slate-900">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+              <p className="flex items-start gap-2 text-sm font-medium text-slate-900 dark:text-slate-100">
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-slate-400 dark:text-slate-400" aria-hidden="true" />
                 <span>{current.address || '—'}</span>
               </p>
-              <p className="mt-2 text-sm text-slate-500">
-                GN Division: <span className="font-medium text-slate-900">{current.gnDivision || '—'}</span>
+              <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+                GN Division: <span className="font-medium text-slate-900 dark:text-slate-100">{current.gnDivision || '—'}</span>
               </p>
               {current.officeName && (
-                <p className="mt-1 text-sm text-slate-500">
-                  Office: <span className="font-medium text-slate-900">{current.officeName}</span>
+                <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                  Office: <span className="font-medium text-slate-900 dark:text-slate-100">{current.officeName}</span>
                 </p>
               )}
             </Section>
@@ -268,8 +268,8 @@ export function StudentDetailModal({ child, onClose }: StudentDetailModalProps) 
 // ---- Edit mode --------------------------------------------------------------------------
 
 const inputClass =
-  'mt-1 min-h-touch w-full rounded-xl border-0 bg-slate-50 px-3.5 text-base shadow-sm ring-1 ring-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-brand-600';
-const labelClass = 'block text-xs font-semibold text-slate-600';
+  'mt-1 min-h-touch w-full rounded-xl border-0 bg-slate-50 dark:bg-slate-950 px-3.5 text-base shadow-sm ring-1 ring-slate-300 dark:ring-slate-700 placeholder:text-slate-400 dark:placeholder:text-slate-400 focus:ring-2 focus:ring-brand-600';
+const labelClass = 'block text-xs font-semibold text-slate-600 dark:text-slate-300';
 
 function editStateFrom(child: ChildRecord, conditionKeys: Record<string, boolean>): StudentEdit {
   return {
@@ -428,12 +428,12 @@ function StudentEditForm({
             <span className={labelClass}>Medical conditions</span>
             <div className="mt-1.5 grid grid-cols-2 gap-x-3 gap-y-2">
               {conditionColumns.map((c) => (
-                <label key={c.key} className="flex min-h-touch items-center gap-2 text-sm text-slate-800">
+                <label key={c.key} className="flex min-h-touch items-center gap-2 text-sm text-slate-800 dark:text-slate-100">
                   <input
                     type="checkbox"
                     checked={!!edit.conditionKeys[c.key]}
                     onChange={(e) => set('conditionKeys', { ...edit.conditionKeys, [c.key]: e.target.checked })}
-                    className="h-5 w-5 shrink-0 rounded border-slate-300 text-brand-600 focus:ring-brand-600"
+                    className="h-5 w-5 shrink-0 rounded border-slate-300 dark:border-slate-700 text-brand-600 dark:text-brand-300 focus:ring-brand-600"
                   />
                   {c.label}
                 </label>
@@ -487,9 +487,9 @@ function StudentEditForm({
         </div>
       </Section>
 
-      <div className="border-t border-slate-100 px-5 py-4">
+      <div className="border-t border-slate-100 dark:border-slate-700 px-5 py-4">
         {error && (
-          <p className="mb-3 flex items-start gap-1.5 text-sm font-medium text-rose-700" role="alert">
+          <p className="mb-3 flex items-start gap-1.5 text-sm font-medium text-rose-700 dark:text-rose-300" role="alert">
             <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             {error}
           </p>
@@ -499,7 +499,7 @@ function StudentEditForm({
             type="button"
             onClick={onCancel}
             disabled={saving}
-            className="flex-1 min-h-touch rounded-xl bg-white px-4 font-semibold text-slate-700 ring-1 ring-inset ring-slate-300 hover:bg-slate-50 disabled:opacity-50"
+            className="flex-1 min-h-touch rounded-xl bg-white dark:bg-slate-900 px-4 font-semibold text-slate-700 dark:text-slate-200 ring-1 ring-inset ring-slate-300 dark:ring-slate-700 hover:bg-slate-50 dark:hover:bg-slate-950 disabled:opacity-50"
           >
             Cancel
           </button>

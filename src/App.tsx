@@ -18,14 +18,14 @@ import { useBackHandler } from './lib/backButton';
 const QRScanner = lazy(() => import('./components/QRScanner').then((m) => ({ default: m.QRScanner })));
 
 function Shell() {
-  const [tab, setTab] = useState<TabId>('directory');
+  const { isLive, setupSeen, markSetupSeen, canEdit } = useApp();
+  const [tab, setTab] = useState<TabId>(() => isLive ? (canEdit ? 'attendance' : 'history') : 'directory');
   // The scanner is loaded on first visit, then kept mounted (hidden) so its camera can be
   // stopped cleanly when the tab changes. The camera itself only runs while it is active.
   const [scannerOpened, setScannerOpened] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const closeMenu = useCallback(() => setMenuOpen(false), []);
-  const { isLive, setupSeen, markSetupSeen, canEdit } = useApp();
 
   // First-ever launch (nothing configured, instructions never shown): open Settings
   // automatically so a new install isn't just a silent "Not connected" badge with no next step.

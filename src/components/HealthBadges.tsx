@@ -4,9 +4,9 @@ import { healthBadges, type BadgeTone } from '../lib/health';
 import { cn } from '../lib/cn';
 
 const TONE: Record<BadgeTone, string> = {
-  critical: 'bg-rose-100 text-rose-800 ring-rose-300',
-  warning: 'bg-orange-100 text-orange-800 ring-orange-300',
-  info: 'bg-violet-100 text-violet-800 ring-violet-300',
+  critical: 'bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 ring-rose-300 dark:ring-rose-800',
+  warning: 'bg-orange-100 dark:bg-orange-950/60 text-orange-800 dark:text-orange-300 ring-orange-300 dark:ring-orange-800',
+  info: 'bg-violet-100 dark:bg-violet-950/60 text-violet-800 dark:text-violet-300 ring-violet-300 dark:ring-violet-800',
 };
 
 interface HealthBadgesProps {

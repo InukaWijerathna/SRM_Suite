@@ -1,6 +1,6 @@
 # SRM Suite — Student Record Manager (PWA + Android)
 
-Current release: **v0.3.0-beta** · Android version code **2** · Backend authentication protocol **2**.
+Current release: **v0.3.1-beta** · Android version code **3** · Backend authentication protocol **2**.
 
 Offline-first attendance, QR check-in and a student/health directory. React 18 + Vite + TypeScript + Tailwind, with each organization's own Google Sheet as the database (through a small Apps Script web app). Ships two ways from the same code: an installable web PWA, and a native Android app (via Capacitor).
 
@@ -10,7 +10,7 @@ Offline-first attendance, QR check-in and a student/health directory. React 18 +
 
 A new installation contains no organization's Sheet connection, student roster, or signed-in account. Settings opens on first launch. If you close it, tap **Configure** in the center of the home screen to reopen it from the left. After the administrator saves a valid connection, sign in to download the student roster. Installing an update with the same package and signing certificate preserves existing app data; it does not simulate a fresh installation.
 
-The header shows the signed-in username and role. Tap the logo or account label to open the left panel, which contains **Settings & connection**, connection/sync status, and **Log out**. Settings opens as a full-height panel from the left. Editors navigate using the bottom **Home**, **Attendance**, **Scanner**, and **History** tabs. Viewers have Home and read-only History access. The left panel does not repeat these navigation tabs.
+The header shows the signed-in username and role. Tap the logo or account label to open the left panel, which contains **Settings & connection**, connection/sync status, and **Log out**. Settings opens as a full-height panel from the left. Editors open directly on **Attendance**; viewers open on read-only **History**. The bottom tabs still provide **Home**, **Attendance**, **Scanner**, and **History** according to account permissions. The left panel does not repeat these navigation tabs.
 
 Login includes a Show/Hide password control and does not open the keyboard automatically. An empty connected sheet shows **No students yet**. The attendance submit footer stays above the bottom navigation.
 
@@ -202,3 +202,17 @@ Percentage is **(Present + Late) / (Present + Late + Absent) × 100**, rounded t
 **Backend update required:** replace and redeploy `apps-script/Code.gs` to add the authenticated `attendanceHistory` action. Existing login protocol 2 remains unchanged. Old deployments show an explicit update message in the History screen. The API reads logs in pages of up to 1,000 rows with a fixed upper row bound for each append-only snapshot; percentages are displayed only after every page loads successfully. Invalid log rows are counted and reported rather than treated as attendance.
 
 History loads on demand and refreshes after sync or through the refresh button. A cached organization-scoped copy can be viewed offline while the existing login session remains valid. Switching organizations clears this cache. Like the roster cache, history contains personal information and remains on-device after logout; consider the storage risks in `SECURITY_ASSESSMENT.md`. Large histories may exceed localStorage capacity; the UI warns if an offline copy cannot be saved.
+
+### Appearance
+
+Open the logo menu, choose **Settings & connection**, and toggle **Dark mode** under **Appearance**. The change applies immediately and is remembered on this device, including after restarting the app or signing out. Light mode keeps the existing indigo theme.
+
+### Publishing the prepared beta release
+
+Run `powershell -ExecutionPolicy Bypass -File .\scripts\update-release.ps1` in an authenticated terminal. The script verifies the prepared artifact checksums and source manifest, commits the reviewed changes, integrates remote main, pushes main and the new `v0.3.1-beta` tag, and creates the prerelease with APKs, a committed source archive, and checksums. Existing release tags and assets are never replaced.
+
+### Daily attendance
+
+The attendance screen shows today's marking progress. Search by name or ID, narrow the list by grade and GN division, then filter All, Unmarked, Present, Late, or Absent. **Mark unmarked present** applies only to the visible unmarked students and preserves existing Late/Absent marks. **Clear unsaved** removes only visible queued marks after confirmation. Unmarked students are never automatically counted as absent.
+
+History opens in the daily view with the newest saved attendance date selected. **Today** shows the current spreadsheet-local date, including an empty day with students labelled Not marked. Use **All students** for percentages and tap a student for dated records. Queued marks remain separate from saved history until synced.

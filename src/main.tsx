@@ -7,6 +7,7 @@ import App from './App';
 import { unlockAudio } from './services/audio';
 import { runTopBackHandler } from './lib/backButton';
 import './index.css';
+import './lib/theme';
 
 // Offline support: the service worker precaches the app shell and updates itself silently.
 // Skipped inside the native Android app — its assets are already bundled on-device (updates

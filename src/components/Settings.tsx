@@ -14,6 +14,7 @@ import {
   ListChecks,
   LoaderCircle,
   LogOut,
+  Moon,
   Phone,
   Settings2,
   Upload,
@@ -23,6 +24,7 @@ import { useApp } from '../context/AppContext';
 import { ApiError, pingScript } from '../services/api';
 import { useBackHandler } from '../lib/backButton';
 import { cn } from '../lib/cn';
+import { setDarkMode, useDarkMode } from '../lib/theme';
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
@@ -65,6 +67,7 @@ interface SettingsProps {
  * different sheet at any time without a new app build.
  */
 export function Settings({ onClose }: SettingsProps) {
+  const darkMode = useDarkMode();
   const { orgConfig, setOrgConfig, isLive, username, logout } = useApp();
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -246,17 +249,17 @@ export function Settings({ onClose }: SettingsProps) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="settings-title"
-        className="settings-panel relative flex h-dvh w-full max-w-lg flex-col overflow-hidden bg-white shadow-2xl"
+        className="settings-panel relative flex h-dvh w-full max-w-lg flex-col overflow-hidden bg-white dark:bg-slate-900 shadow-2xl"
       >
-        <div className="flex shrink-0 items-center gap-3 border-b border-slate-100 px-5 pb-4 pt-[max(1rem,env(safe-area-inset-top))]">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-700">
+        <div className="flex shrink-0 items-center gap-3 border-b border-slate-100 dark:border-slate-700 px-5 pb-4 pt-[max(1rem,env(safe-area-inset-top))]">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-50 dark:bg-brand-900/40 text-brand-700 dark:text-brand-300">
             <Settings2 className="h-5 w-5" aria-hidden="true" />
           </div>
           <div className="min-w-0 flex-1">
-            <h2 id="settings-title" className="text-lg font-bold text-slate-900">
-              Connect your Google Sheet
+            <h2 id="settings-title" className="text-lg font-bold text-slate-900 dark:text-slate-100">
+              Settings &amp; connection
             </h2>
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-slate-500 dark:text-slate-400">
               {isLive ? 'Connected' : 'Not connected yet'} — this device only, nothing is built into the app.
             </p>
           </div>
@@ -265,23 +268,38 @@ export function Settings({ onClose }: SettingsProps) {
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="-mr-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100"
+            className="-mr-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[env(safe-area-inset-bottom)]">
-          <div className="border-b border-slate-100 bg-slate-50/60 px-5 py-4">
+          <section aria-labelledby="appearance-title" className="border-b border-slate-100 dark:border-slate-700 px-5 py-4">
+            <h3 id="appearance-title" className="mb-3 text-sm font-bold text-slate-900 dark:text-slate-100">Appearance</h3>
+            <div className="flex items-center gap-3">
+              <Moon className="h-5 w-5 shrink-0 text-brand-700 dark:text-brand-300" aria-hidden="true" />
+              <div className="flex-1">
+                <label id="dark-mode-label" htmlFor="dark-mode-toggle" className="text-sm font-semibold text-slate-800 dark:text-slate-100">Dark mode</label>
+                <p id="dark-mode-description" className="text-xs text-slate-500 dark:text-slate-400">Saved on this device. Applies immediately.</p>
+              </div>
+              <button id="dark-mode-toggle" type="button" role="switch" aria-checked={darkMode} aria-labelledby="dark-mode-label" aria-describedby="dark-mode-description" onClick={() => setDarkMode(!darkMode)} className="flex min-h-touch min-w-touch items-center justify-center rounded-lg">
+                <span className={cn('flex h-7 w-12 items-center rounded-full px-1 transition-colors', darkMode ? 'bg-brand-600' : 'bg-slate-300 dark:bg-slate-600')}>
+                  <span className={cn('h-5 w-5 rounded-full bg-white shadow-sm transition-transform', darkMode && 'translate-x-5')} />
+                </span>
+              </button>
+            </div>
+          </section>
+          <div className="border-b border-slate-100 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-950/60 px-5 py-4">
             <button
               type="button"
               onClick={() => setInstructionsOpen((v) => !v)}
               aria-expanded={instructionsOpen}
-              className="flex w-full items-center gap-2 text-left text-sm font-bold text-slate-800"
+              className="flex w-full items-center gap-2 text-left text-sm font-bold text-slate-800 dark:text-slate-100"
             >
-              <ListChecks className="h-4 w-4 shrink-0 text-brand-700" aria-hidden="true" />
+              <ListChecks className="h-4 w-4 shrink-0 text-brand-700 dark:text-brand-300" aria-hidden="true" />
               First time setting this up?
-              <span className="ml-auto text-xs font-medium text-brand-700 underline underline-offset-2">
+              <span className="ml-auto text-xs font-medium text-brand-700 dark:text-brand-300 underline underline-offset-2">
                 {instructionsOpen ? 'Hide steps' : 'Show steps'}
               </span>
             </button>
@@ -302,7 +320,7 @@ export function Settings({ onClose }: SettingsProps) {
                   Download blank student sheet (.xlsx)
                 </a>
                 {templateError && (
-                  <p className="mt-2 flex items-start gap-1.5 text-sm font-medium text-rose-700" role="alert">
+                  <p className="mt-2 flex items-start gap-1.5 text-sm font-medium text-rose-700 dark:text-rose-300" role="alert">
                     <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                     {templateError}
                   </p>
@@ -311,12 +329,12 @@ export function Settings({ onClose }: SettingsProps) {
                 <ol className="mt-4 space-y-3">
                   {SETUP_STEPS.map((step, i) => (
                     <li key={step.title} className="flex gap-3">
-                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-100 text-xs font-bold text-brand-700">
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-100 dark:bg-brand-900/60 text-xs font-bold text-brand-700 dark:text-brand-300">
                         {i + 1}
                       </span>
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold text-slate-800">{step.title}</p>
-                        <p className="text-sm text-slate-500">{step.detail}</p>
+                        <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">{step.title}</p>
+                        <p className="text-sm text-slate-500 dark:text-slate-400">{step.detail}</p>
                       </div>
                     </li>
                   ))}
@@ -327,31 +345,31 @@ export function Settings({ onClose }: SettingsProps) {
                     href={CODE_GS_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex min-h-touch items-center gap-1.5 rounded-xl bg-white px-3.5 text-sm font-semibold text-slate-700 ring-1 ring-inset ring-slate-300 hover:bg-slate-100"
+                    className="flex min-h-touch items-center gap-1.5 rounded-xl bg-white dark:bg-slate-900 px-3.5 text-sm font-semibold text-slate-700 dark:text-slate-200 ring-1 ring-inset ring-slate-300 dark:ring-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
                   >
-                    <FileCode className="h-4 w-4 text-slate-400" aria-hidden="true" />
-                    Code.gs <ExternalLink className="h-3 w-3 text-slate-400" aria-hidden="true" />
+                    <FileCode className="h-4 w-4 text-slate-400 dark:text-slate-400" aria-hidden="true" />
+                    Code.gs <ExternalLink className="h-3 w-3 text-slate-400 dark:text-slate-400" aria-hidden="true" />
                   </a>
                   <a
                     href={REGISTRATION_GS_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex min-h-touch items-center gap-1.5 rounded-xl bg-white px-3.5 text-sm font-semibold text-slate-700 ring-1 ring-inset ring-slate-300 hover:bg-slate-100"
+                    className="flex min-h-touch items-center gap-1.5 rounded-xl bg-white dark:bg-slate-900 px-3.5 text-sm font-semibold text-slate-700 dark:text-slate-200 ring-1 ring-inset ring-slate-300 dark:ring-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
                   >
-                    <FileCode className="h-4 w-4 text-slate-400" aria-hidden="true" />
-                    Registration.gs (optional) <ExternalLink className="h-3 w-3 text-slate-400" aria-hidden="true" />
+                    <FileCode className="h-4 w-4 text-slate-400 dark:text-slate-400" aria-hidden="true" />
+                    Registration.gs (optional) <ExternalLink className="h-3 w-3 text-slate-400 dark:text-slate-400" aria-hidden="true" />
                   </a>
                   <a
                     href={APPS_SCRIPT_GUIDE_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex min-h-touch items-center gap-1.5 rounded-xl bg-white px-3.5 text-sm font-semibold text-slate-700 ring-1 ring-inset ring-slate-300 hover:bg-slate-100"
+                    className="flex min-h-touch items-center gap-1.5 rounded-xl bg-white dark:bg-slate-900 px-3.5 text-sm font-semibold text-slate-700 dark:text-slate-200 ring-1 ring-inset ring-slate-300 dark:ring-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
                   >
-                    <FileSpreadsheet className="h-4 w-4 text-slate-400" aria-hidden="true" />
-                    Apps Script guide <ExternalLink className="h-3 w-3 text-slate-400" aria-hidden="true" />
+                    <FileSpreadsheet className="h-4 w-4 text-slate-400 dark:text-slate-400" aria-hidden="true" />
+                    Apps Script guide <ExternalLink className="h-3 w-3 text-slate-400 dark:text-slate-400" aria-hidden="true" />
                   </a>
                 </div>
-                <p className="mt-3 text-xs text-slate-500">
+                <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
                   Registration.gs adds a Google Form that registers a student, generates their QR code and adds them
                   to the sheet automatically. Optional — you can add students by editing the sheet directly instead.
                 </p>
@@ -361,19 +379,19 @@ export function Settings({ onClose }: SettingsProps) {
 
           <form onSubmit={handleSave} className="px-5 py-4">
             <label className="block">
-              <span className="text-sm font-semibold text-slate-700">Organization name</span>
+              <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">Organization name</span>
               <input
                 value={orgName}
                 onChange={(e) => setOrgName(e.target.value)}
                 placeholder="e.g. Elpitiya Divisional Office"
-                className="mt-1.5 min-h-touch w-full rounded-xl border-0 bg-slate-50 px-3.5 text-base shadow-sm ring-1 ring-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-brand-600"
+                className="mt-1.5 min-h-touch w-full rounded-xl border-0 bg-slate-50 dark:bg-slate-950 px-3.5 text-base shadow-sm ring-1 ring-slate-300 dark:ring-slate-700 placeholder:text-slate-400 dark:placeholder:text-slate-400 focus:ring-2 focus:ring-brand-600"
               />
-              <span className="mt-1 block text-xs text-slate-500">Shown in the app header.</span>
+              <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">Shown in the app header.</span>
             </label>
 
             <label className="mt-4 block">
-              <span className="flex items-center gap-1.5 text-sm font-semibold text-slate-700">
-                <Database className="h-4 w-4 text-slate-400" aria-hidden="true" />
+              <span className="flex items-center gap-1.5 text-sm font-semibold text-slate-700 dark:text-slate-200">
+                <Database className="h-4 w-4 text-slate-400 dark:text-slate-400" aria-hidden="true" />
                 Apps Script web app URL
               </span>
               <input
@@ -387,17 +405,17 @@ export function Settings({ onClose }: SettingsProps) {
                 autoCapitalize="off"
                 autoCorrect="off"
                 spellCheck={false}
-                className="mt-1.5 min-h-touch w-full rounded-xl border-0 bg-slate-50 px-3.5 font-mono text-sm shadow-sm ring-1 ring-slate-300 placeholder:font-sans placeholder:text-slate-400 focus:ring-2 focus:ring-brand-600"
+                className="mt-1.5 min-h-touch w-full rounded-xl border-0 bg-slate-50 dark:bg-slate-950 px-3.5 font-mono text-sm shadow-sm ring-1 ring-slate-300 dark:ring-slate-700 placeholder:font-sans placeholder:text-slate-400 dark:placeholder:text-slate-400 focus:ring-2 focus:ring-brand-600"
               />
-              <span className="mt-1 block text-xs text-slate-500">
+              <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">
                 From Deploy → New deployment → Web app in your sheet's Apps Script editor (see the steps above).
               </span>
             </label>
 
             <label className="mt-4 block">
-              <span className="flex items-center gap-1.5 text-sm font-semibold text-slate-700">
-                <KeyRound className="h-4 w-4 text-slate-400" aria-hidden="true" />
-                API key <span className="font-normal text-slate-400">(optional)</span>
+              <span className="flex items-center gap-1.5 text-sm font-semibold text-slate-700 dark:text-slate-200">
+                <KeyRound className="h-4 w-4 text-slate-400 dark:text-slate-400" aria-hidden="true" />
+                API key <span className="font-normal text-slate-400 dark:text-slate-400">(optional)</span>
               </span>
               <input
                 value={apiKey}
@@ -409,7 +427,7 @@ export function Settings({ onClose }: SettingsProps) {
                 autoCapitalize="off"
                 autoCorrect="off"
                 spellCheck={false}
-                className="mt-1.5 min-h-touch w-full rounded-xl border-0 bg-slate-50 px-3.5 font-mono text-sm shadow-sm ring-1 ring-slate-300 placeholder:font-sans placeholder:text-slate-400 focus:ring-2 focus:ring-brand-600"
+                className="mt-1.5 min-h-touch w-full rounded-xl border-0 bg-slate-50 dark:bg-slate-950 px-3.5 font-mono text-sm shadow-sm ring-1 ring-slate-300 dark:ring-slate-700 placeholder:font-sans placeholder:text-slate-400 dark:placeholder:text-slate-400 focus:ring-2 focus:ring-brand-600"
               />
             </label>
 
@@ -418,7 +436,7 @@ export function Settings({ onClose }: SettingsProps) {
                 type="button"
                 onClick={() => void handleTest()}
                 disabled={!scriptUrl.trim() || testState.state === 'testing'}
-                className="flex min-h-touch items-center justify-center gap-2 rounded-xl bg-slate-100 px-4 text-sm font-semibold text-slate-700 transition hover:bg-slate-200 disabled:opacity-50"
+                className="flex min-h-touch items-center justify-center gap-2 rounded-xl bg-slate-100 dark:bg-slate-800 px-4 text-sm font-semibold text-slate-700 dark:text-slate-200 transition hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-50"
               >
                 {testState.state === 'testing' ? (
                   <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -428,54 +446,54 @@ export function Settings({ onClose }: SettingsProps) {
                 Test connection
               </button>
               {testState.state === 'ok' && (
-                <p className="mt-2 flex items-center gap-1.5 text-sm font-medium text-emerald-700" role="status">
+                <p className="mt-2 flex items-center gap-1.5 text-sm font-medium text-emerald-700 dark:text-emerald-300" role="status">
                   <CircleCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
                   {testState.message}
                 </p>
               )}
               {testState.state === 'error' && (
-                <p className="mt-2 flex items-start gap-1.5 text-sm font-medium text-rose-700" role="alert">
+                <p className="mt-2 flex items-start gap-1.5 text-sm font-medium text-rose-700 dark:text-rose-300" role="alert">
                   <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                   {testState.message}
                 </p>
               )}
             </div>
 
-            <div className="mt-5 border-t border-slate-100 pt-4">
-              <span className="flex items-center gap-1.5 text-sm font-semibold text-slate-700">
-                <Phone className="h-4 w-4 text-slate-400" aria-hidden="true" />
+            <div className="mt-5 border-t border-slate-100 dark:border-slate-700 pt-4">
+              <span className="flex items-center gap-1.5 text-sm font-semibold text-slate-700 dark:text-slate-200">
+                <Phone className="h-4 w-4 text-slate-400 dark:text-slate-400" aria-hidden="true" />
                 Phone number format
               </span>
               <div className="mt-1.5 flex gap-2">
                 <label className="flex-1">
-                  <span className="text-xs text-slate-500">Country dialing code</span>
+                  <span className="text-xs text-slate-500 dark:text-slate-400">Country dialing code</span>
                   <input
                     value={countryCode}
                     onChange={(e) => setCountryCode(e.target.value.replace(/\D/g, '').slice(0, 4))}
                     placeholder="94"
                     inputMode="numeric"
-                    className="mt-1 min-h-touch w-full rounded-xl border-0 bg-slate-50 px-3.5 text-base shadow-sm ring-1 ring-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-brand-600"
+                    className="mt-1 min-h-touch w-full rounded-xl border-0 bg-slate-50 dark:bg-slate-950 px-3.5 text-base shadow-sm ring-1 ring-slate-300 dark:ring-slate-700 placeholder:text-slate-400 dark:placeholder:text-slate-400 focus:ring-2 focus:ring-brand-600"
                   />
                 </label>
                 <label className="w-28">
-                  <span className="text-xs text-slate-500">Digits (no code)</span>
+                  <span className="text-xs text-slate-500 dark:text-slate-400">Digits (no code)</span>
                   <input
                     value={nationalLength}
                     onChange={(e) => setNationalLength(e.target.value.replace(/\D/g, '').slice(0, 2))}
                     placeholder="9"
                     inputMode="numeric"
-                    className="mt-1 min-h-touch w-full rounded-xl border-0 bg-slate-50 px-3.5 text-base shadow-sm ring-1 ring-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-brand-600"
+                    className="mt-1 min-h-touch w-full rounded-xl border-0 bg-slate-50 dark:bg-slate-950 px-3.5 text-base shadow-sm ring-1 ring-slate-300 dark:ring-slate-700 placeholder:text-slate-400 dark:placeholder:text-slate-400 focus:ring-2 focus:ring-brand-600"
                   />
                 </label>
               </div>
-              <span className="mt-1 block text-xs text-slate-500">
+              <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">
                 Used for tel: and WhatsApp links. Default is Sri Lanka (94, 9 digits) — change for your country.
               </span>
             </div>
 
-            <div className="mt-5 border-t border-slate-100 pt-4">
-              <span className="text-sm font-semibold text-slate-700">Backup this connection</span>
-              <p className="mt-1 text-xs text-slate-500">
+            <div className="mt-5 border-t border-slate-100 dark:border-slate-700 pt-4">
+              <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">Backup this connection</span>
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                 Export the fields above as a file to move this connection to another device, or re-import it here
                 later. It contains your API key — keep it as private as the sheet itself.
               </p>
@@ -484,7 +502,7 @@ export function Settings({ onClose }: SettingsProps) {
                   type="button"
                   onClick={() => void handleExportConfig()}
                   disabled={!scriptUrl.trim()}
-                  className="flex min-h-touch items-center justify-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold text-slate-700 ring-1 ring-inset ring-slate-300 transition hover:bg-slate-50 disabled:opacity-50"
+                  className="flex min-h-touch items-center justify-center gap-2 rounded-xl bg-white dark:bg-slate-900 px-4 text-sm font-semibold text-slate-700 dark:text-slate-200 ring-1 ring-inset ring-slate-300 dark:ring-slate-700 transition hover:bg-slate-50 dark:hover:bg-slate-950 disabled:opacity-50"
                 >
                   <Download className="h-4 w-4" aria-hidden="true" />
                   Export
@@ -492,7 +510,7 @@ export function Settings({ onClose }: SettingsProps) {
                 <button
                   type="button"
                   onClick={() => importInputRef.current?.click()}
-                  className="flex min-h-touch items-center justify-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold text-slate-700 ring-1 ring-inset ring-slate-300 transition hover:bg-slate-50"
+                  className="flex min-h-touch items-center justify-center gap-2 rounded-xl bg-white dark:bg-slate-900 px-4 text-sm font-semibold text-slate-700 dark:text-slate-200 ring-1 ring-inset ring-slate-300 dark:ring-slate-700 transition hover:bg-slate-50 dark:hover:bg-slate-950"
                 >
                   <Upload className="h-4 w-4" aria-hidden="true" />
                   Import
@@ -513,7 +531,7 @@ export function Settings({ onClose }: SettingsProps) {
                 <p
                   className={cn(
                     'mt-2 flex items-start gap-1.5 text-sm font-medium',
-                    configMessage.state === 'ok' ? 'text-emerald-700' : 'text-rose-700',
+                    configMessage.state === 'ok' ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300',
                   )}
                   role={configMessage.state === 'ok' ? 'status' : 'alert'}
                 >
@@ -539,14 +557,14 @@ export function Settings({ onClose }: SettingsProps) {
                 {saved ? 'Saved' : 'Save'}
               </button>
               {username && (
-                <div className="flex items-center justify-between gap-3 rounded-xl bg-slate-50 px-4 py-3 ring-1 ring-slate-200">
-                  <span className="text-sm text-slate-600">
-                    Signed in as <span className="font-semibold text-slate-900">{username}</span>
+                <div className="flex items-center justify-between gap-3 rounded-xl bg-slate-50 dark:bg-slate-950 px-4 py-3 ring-1 ring-slate-200 dark:ring-slate-700">
+                  <span className="text-sm text-slate-600 dark:text-slate-300">
+                    Signed in as <span className="font-semibold text-slate-900 dark:text-slate-100">{username}</span>
                   </span>
                   <button
                     type="button"
                     onClick={logout}
-                    className="flex min-h-touch items-center gap-1.5 rounded-lg px-3 text-sm font-semibold text-rose-700 hover:bg-rose-50"
+                    className="flex min-h-touch items-center gap-1.5 rounded-lg px-3 text-sm font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/60"
                   >
                     <LogOut className="h-4 w-4" aria-hidden="true" />
                     Log out

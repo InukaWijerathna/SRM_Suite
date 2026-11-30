@@ -11,9 +11,9 @@ const SIZES = {
 } as const;
 
 const TINT = {
-  male: 'bg-sky-100 text-sky-700',
-  female: 'bg-pink-100 text-pink-700',
-  unknown: 'bg-slate-200 text-slate-600',
+  male: 'bg-sky-100 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300',
+  female: 'bg-pink-100 dark:bg-pink-950/60 text-pink-700 dark:text-pink-300',
+  unknown: 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300',
 } as const;
 
 interface AvatarProps {

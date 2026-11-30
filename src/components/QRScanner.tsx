@@ -263,12 +263,12 @@ export function QRScanner({ active }: QRScannerProps) {
 
         {camera.state === 'error' && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-slate-900 p-6 text-center text-slate-200">
-            <CameraOff className="h-10 w-10 text-slate-400" aria-hidden="true" />
+            <CameraOff className="h-10 w-10 text-slate-400 dark:text-slate-400" aria-hidden="true" />
             <p className="text-sm">{camera.message}</p>
             <button
               type="button"
               onClick={() => setAttempt((n) => n + 1)}
-              className="min-h-touch rounded-xl bg-white px-5 font-semibold text-slate-900 hover:bg-slate-200"
+              className="min-h-touch rounded-xl bg-white dark:bg-slate-900 px-5 font-semibold text-slate-900 dark:text-slate-100 hover:bg-slate-200 dark:hover:bg-slate-700"
             >
               Retry
             </button>
@@ -281,7 +281,7 @@ export function QRScanner({ active }: QRScannerProps) {
             key={result.seq}
             role="status"
             onClick={() => setResult(null)}
-            className="absolute inset-x-3 bottom-3 z-10 animate-slide-up overflow-hidden rounded-2xl bg-white text-left shadow-2xl ring-1 ring-black/10"
+            className="absolute inset-x-3 bottom-3 z-10 animate-slide-up overflow-hidden rounded-2xl bg-white dark:bg-slate-900 text-left shadow-2xl ring-1 ring-black/10"
           >
             <ResultCard outcome={result.outcome} />
           </div>
@@ -296,7 +296,7 @@ export function QRScanner({ active }: QRScannerProps) {
             unlockAudio();
             setFacing((f) => (f === 'environment' ? 'user' : 'environment'));
           }}
-          className="flex min-h-touch flex-1 items-center justify-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold text-slate-800 ring-1 ring-inset ring-slate-300 hover:bg-slate-100"
+          className="flex min-h-touch flex-1 items-center justify-center gap-2 rounded-xl bg-white dark:bg-slate-900 px-4 text-sm font-semibold text-slate-800 dark:text-slate-100 ring-1 ring-inset ring-slate-300 dark:ring-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
         >
           <SwitchCamera className="h-5 w-5" aria-hidden="true" />
           {facing === 'environment' ? 'Rear camera' : 'Front camera'}
@@ -309,20 +309,20 @@ export function QRScanner({ active }: QRScannerProps) {
             unlockAudio();
             setSoundOn(!soundOn);
           }}
-          className="flex min-h-touch min-w-touch items-center justify-center rounded-xl bg-white text-slate-800 ring-1 ring-inset ring-slate-300 hover:bg-slate-100"
+          className="flex min-h-touch min-w-touch items-center justify-center rounded-xl bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 ring-1 ring-inset ring-slate-300 dark:ring-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800"
         >
           {soundOn ? <Volume2 className="h-5 w-5" aria-hidden="true" /> : <VolumeX className="h-5 w-5" aria-hidden="true" />}
         </button>
       </div>
 
-      <p className="mt-3 text-center text-sm text-slate-500" role="status">
-        <span className="font-semibold text-emerald-700">{presentToday} present</span> today
+      <p className="mt-3 text-center text-sm text-slate-500 dark:text-slate-400" role="status">
+        <span className="font-semibold text-emerald-700 dark:text-emerald-300">{presentToday} present</span> today
         {queue.length > 0 && <> · {queue.length} waiting to sync</>}
       </p>
 
       {/* Manual fallback */}
       <form onSubmit={submitManual} className="mt-5">
-        <label htmlFor="manual-id" className="mb-1.5 flex items-center gap-2 text-sm font-semibold text-slate-700">
+        <label htmlFor="manual-id" className="mb-1.5 flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-slate-200">
           <Keyboard className="h-4 w-4" aria-hidden="true" />
           QR card damaged or missing? Type the ID
         </label>
@@ -338,18 +338,18 @@ export function QRScanner({ active }: QRScannerProps) {
             autoComplete="off"
             autoCapitalize="characters"
             spellCheck={false}
-            className="min-h-touch min-w-0 flex-1 rounded-xl border-0 bg-white px-4 font-mono text-base uppercase tracking-wide shadow-sm ring-1 ring-slate-300 placeholder:normal-case placeholder:text-slate-400 focus:ring-2 focus:ring-brand-600"
+            className="min-h-touch min-w-0 flex-1 rounded-xl border-0 bg-white dark:bg-slate-900 px-4 font-mono text-base uppercase tracking-wide shadow-sm ring-1 ring-slate-300 dark:ring-slate-700 placeholder:normal-case placeholder:text-slate-400 dark:placeholder:text-slate-400 focus:ring-2 focus:ring-brand-600"
           />
           <button
             type="submit"
             disabled={!manualId.trim()}
-            className="min-h-touch shrink-0 rounded-xl bg-brand-600 px-5 font-bold text-white transition hover:bg-brand-700 disabled:bg-slate-300 disabled:text-slate-500"
+            className="min-h-touch shrink-0 rounded-xl bg-brand-600 px-5 font-bold text-white transition hover:bg-brand-700 disabled:bg-slate-300 dark:disabled:bg-slate-600 disabled:text-slate-500 dark:disabled:text-slate-400"
           >
             Mark Present
           </button>
         </div>
         {manualError && (
-          <p className="mt-2 flex items-center gap-1.5 text-sm text-rose-700" role="alert">
+          <p className="mt-2 flex items-center gap-1.5 text-sm text-rose-700 dark:text-rose-300" role="alert">
             <CircleAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
             {manualError}
           </p>
@@ -362,11 +362,11 @@ export function QRScanner({ active }: QRScannerProps) {
 function ResultCard({ outcome }: { outcome: ScanOutcome }) {
   if (outcome.kind === 'unknown') {
     return (
-      <div className="flex items-center gap-3 bg-rose-50 p-4">
-        <CircleAlert className="h-8 w-8 shrink-0 text-rose-600" aria-hidden="true" />
+      <div className="flex items-center gap-3 bg-rose-50 dark:bg-rose-950/60 p-4">
+        <CircleAlert className="h-8 w-8 shrink-0 text-rose-600 dark:text-rose-300" aria-hidden="true" />
         <div className="min-w-0">
-          <p className="font-bold text-rose-900">Not recognised</p>
-          <p className="truncate text-sm text-rose-800">
+          <p className="font-bold text-rose-900 dark:text-rose-300">Not recognised</p>
+          <p className="truncate text-sm text-rose-800 dark:text-rose-300">
             &ldquo;{outcome.id || '?'}&rdquo; isn&apos;t in the student list.
           </p>
         </div>
@@ -378,19 +378,19 @@ function ResultCard({ outcome }: { outcome: ScanOutcome }) {
   return (
     <div>
       {outcome.kind === 'duplicate' && (
-        <p className="flex items-center gap-2 bg-amber-100 px-4 py-2 text-sm font-bold text-amber-900">
+        <p className="flex items-center gap-2 bg-amber-100 dark:bg-amber-950/60 px-4 py-2 text-sm font-bold text-amber-900 dark:text-amber-300">
           <Clock className="h-4 w-4 shrink-0" aria-hidden="true" />
           Already scanned at {clockTime(outcome.timestamp)}
         </p>
       )}
       {outcome.kind === 'inactive' && (
-        <p className="flex items-center gap-2 bg-rose-100 px-4 py-2 text-sm font-bold text-rose-900">
+        <p className="flex items-center gap-2 bg-rose-100 dark:bg-rose-950/60 px-4 py-2 text-sm font-bold text-rose-900 dark:text-rose-300">
           <TriangleAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
           Inactive student, not recorded
         </p>
       )}
       {outcome.kind === 'recorded' && (
-        <p className="flex items-center gap-2 bg-emerald-100 px-4 py-2 text-sm font-bold text-emerald-900">
+        <p className="flex items-center gap-2 bg-emerald-100 dark:bg-emerald-950/60 px-4 py-2 text-sm font-bold text-emerald-900 dark:text-emerald-300">
           <CircleCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
           Marked Present · {clockTime(outcome.timestamp)}
         </p>
@@ -398,8 +398,8 @@ function ResultCard({ outcome }: { outcome: ScanOutcome }) {
       <div className="flex items-center gap-3 p-3">
         <Avatar child={child} size="md" />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-base font-bold text-slate-900">{child.fullName}</p>
-          <p className="truncate text-xs text-slate-500">
+          <p className="truncate text-base font-bold text-slate-900 dark:text-slate-100">{child.fullName}</p>
+          <p className="truncate text-xs text-slate-500 dark:text-slate-400">
             <span className="font-mono">{child.childId}</span>
             {' · '}
             {[humanize(child.schoolGrade), child.gnDivision].filter(Boolean).join(' · ')}

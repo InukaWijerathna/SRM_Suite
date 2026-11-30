@@ -43,7 +43,7 @@ export function BottomNav({ tab, onTabChange }: BottomNavProps) {
       ref={navRef}
       role="tablist"
       aria-label="Sections"
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-2px_12px_rgba(15,23,42,0.06)]"
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 pb-[env(safe-area-inset-bottom)] shadow-[0_-2px_12px_rgba(15,23,42,0.06)]"
     >
       <div className="mx-auto flex max-w-3xl items-stretch">
         {NAV_ITEMS.filter(item => canEdit || item.id === 'directory' || (isLive && item.id === 'history')).map(({ id, label, icon: Icon }) => {
@@ -60,10 +60,10 @@ export function BottomNav({ tab, onTabChange }: BottomNavProps) {
               className="flex min-h-touch flex-1 flex-col items-center justify-center gap-0.5 py-1.5 text-[11px] font-semibold"
             >
               <Icon
-                className={cn('h-5 w-5 transition', active ? 'text-brand-600' : 'text-slate-400')}
+                className={cn('h-5 w-5 transition', active ? 'text-brand-600 dark:text-brand-300' : 'text-slate-400 dark:text-slate-400')}
                 aria-hidden="true"
               />
-              <span className={cn('transition', active ? 'text-brand-600' : 'text-slate-500')}>{label}</span>
+              <span className={cn('transition', active ? 'text-brand-600 dark:text-brand-300' : 'text-slate-500 dark:text-slate-400')}>{label}</span>
             </button>
           );
         })}

@@ -62,10 +62,10 @@ export function StudentDirectory({ onConfigure }: { onConfigure: () => void }) {
 
   if (!isLive) {
     return (
-      <div className="mx-4 mt-10 rounded-2xl bg-white p-6 text-center shadow-sm ring-1 ring-slate-200">
-        <Users className="mx-auto h-8 w-8 text-brand-500" aria-hidden="true" />
-        <h2 className="mt-3 font-semibold text-slate-900">Connect your Google Sheet</h2>
-        <p className="mt-1 text-sm text-slate-500">Configure your organization's connection to get started.</p>
+      <div className="mx-4 mt-10 rounded-2xl bg-white dark:bg-slate-900 p-6 text-center shadow-sm ring-1 ring-slate-200 dark:ring-slate-700">
+        <Users className="mx-auto h-8 w-8 text-brand-500 dark:text-brand-300" aria-hidden="true" />
+        <h2 className="mt-3 font-semibold text-slate-900 dark:text-slate-100">Connect your Google Sheet</h2>
+        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Configure your organization's connection to get started.</p>
         <button type="button" onClick={onConfigure} className="mt-4 min-h-touch rounded-xl bg-brand-600 px-5 font-semibold text-white hover:bg-brand-700">
           Configure
         </button>
@@ -76,10 +76,10 @@ export function StudentDirectory({ onConfigure }: { onConfigure: () => void }) {
   if (students.length === 0) {
     if (rosterStatus.state === 'ready' && !rosterStatus.error) {
       return (
-        <div className="mx-4 mt-10 rounded-2xl bg-white p-6 text-center shadow-sm ring-1 ring-slate-200">
-          <Users className="mx-auto h-8 w-8 text-brand-500" aria-hidden="true" />
-          <h2 className="mt-3 font-semibold text-slate-900">No students yet</h2>
-          <p className="mt-1 text-sm text-slate-500">Add students to your connected Google Sheet or use your registration form, then refresh the list.</p>
+        <div className="mx-4 mt-10 rounded-2xl bg-white dark:bg-slate-900 p-6 text-center shadow-sm ring-1 ring-slate-200 dark:ring-slate-700">
+          <Users className="mx-auto h-8 w-8 text-brand-500 dark:text-brand-300" aria-hidden="true" />
+          <h2 className="mt-3 font-semibold text-slate-900 dark:text-slate-100">No students yet</h2>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Add students to your connected Google Sheet or use your registration form, then refresh the list.</p>
           <button type="button" onClick={() => void refreshRoster()} className="mt-4 min-h-touch rounded-xl bg-brand-600 px-5 font-semibold text-white hover:bg-brand-700">
             Refresh student list
           </button>
@@ -87,10 +87,10 @@ export function StudentDirectory({ onConfigure }: { onConfigure: () => void }) {
       );
     }
     return rosterStatus.state === 'error' || rosterStatus.error ? (
-      <div className="mx-4 mt-10 rounded-2xl bg-white p-6 text-center shadow-sm ring-1 ring-slate-200">
+      <div className="mx-4 mt-10 rounded-2xl bg-white dark:bg-slate-900 p-6 text-center shadow-sm ring-1 ring-slate-200 dark:ring-slate-700">
         <TriangleAlert className="mx-auto h-8 w-8 text-amber-500" aria-hidden="true" />
-        <p className="mt-3 font-semibold text-slate-900">Couldn&apos;t load students</p>
-        <p className="mt-1 text-sm text-slate-500">{rosterStatus.error}</p>
+        <p className="mt-3 font-semibold text-slate-900 dark:text-slate-100">Couldn&apos;t load students</p>
+        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{rosterStatus.error}</p>
         <button
           type="button"
           onClick={() => void refreshRoster()}
@@ -100,8 +100,8 @@ export function StudentDirectory({ onConfigure }: { onConfigure: () => void }) {
         </button>
       </div>
     ) : (
-      <div className="mt-24 flex flex-col items-center gap-3 text-slate-500" role="status">
-        <LoaderCircle className="h-8 w-8 animate-spin text-brand-600" aria-hidden="true" />
+      <div className="mt-24 flex flex-col items-center gap-3 text-slate-500 dark:text-slate-400" role="status">
+        <LoaderCircle className="h-8 w-8 animate-spin text-brand-600 dark:text-brand-300" aria-hidden="true" />
         <p className="text-sm">Loading students…</p>
       </div>
     );
@@ -109,10 +109,10 @@ export function StudentDirectory({ onConfigure }: { onConfigure: () => void }) {
 
   return (
     <section aria-label="Student directory" className="px-4 pb-10 pt-4">
-      <div className="sticky top-[var(--header-h,0px)] z-10 -mx-4 bg-slate-50/95 px-4 pb-2 pt-1 backdrop-blur">
+      <div className="sticky top-[var(--header-h,0px)] z-10 -mx-4 bg-slate-50/95 dark:bg-slate-950/95 px-4 pb-2 pt-1 backdrop-blur">
         <div className="relative">
           <Search
-            className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400"
+            className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400 dark:text-slate-400"
             aria-hidden="true"
           />
           <input
@@ -123,14 +123,14 @@ export function StudentDirectory({ onConfigure }: { onConfigure: () => void }) {
             aria-label="Search students"
             autoComplete="off"
             enterKeyHint="search"
-            className="min-h-touch w-full rounded-2xl border-0 bg-white pl-11 pr-12 text-base text-slate-900 shadow-sm ring-1 ring-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-brand-600 [&::-webkit-search-cancel-button]:hidden"
+            className="min-h-touch w-full rounded-2xl border-0 bg-white dark:bg-slate-900 pl-11 pr-12 text-base text-slate-900 dark:text-slate-100 shadow-sm ring-1 ring-slate-300 dark:ring-slate-700 placeholder:text-slate-400 dark:placeholder:text-slate-400 focus:ring-2 focus:ring-brand-600 [&::-webkit-search-cancel-button]:hidden"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery('')}
               aria-label="Clear search"
-              className="absolute right-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-slate-400 hover:text-slate-700"
+              className="absolute right-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-slate-400 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
             >
               <X className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -151,14 +151,14 @@ export function StudentDirectory({ onConfigure }: { onConfigure: () => void }) {
                 'flex min-h-touch shrink-0 items-center gap-2 rounded-full px-4 text-sm font-semibold ring-1 ring-inset transition',
                 active
                   ? 'bg-brand-600 text-white ring-brand-600'
-                  : 'bg-white text-slate-700 ring-slate-300 hover:bg-slate-100',
+                  : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 ring-slate-300 dark:ring-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800',
               )}
             >
               {f.label}
               <span
                 className={cn(
                   'rounded-full px-1.5 text-xs tabular-nums',
-                  active ? 'bg-white/25' : 'bg-slate-100 text-slate-500',
+                  active ? 'bg-white/25 dark:bg-slate-900/25' : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400',
                 )}
               >
                 {counts[f.id]}
@@ -179,11 +179,11 @@ export function StudentDirectory({ onConfigure }: { onConfigure: () => void }) {
       </div>
 
       {results.length === 0 ? (
-        <p className="rounded-b-xl bg-white py-12 text-center text-slate-500 shadow-sm ring-1 ring-slate-200">
+        <p className="rounded-b-xl bg-white dark:bg-slate-900 py-12 text-center text-slate-500 dark:text-slate-400 shadow-sm ring-1 ring-slate-200 dark:ring-slate-700">
           No students match your search.
         </p>
       ) : (
-        <ul className="space-y-2.5 rounded-b-xl bg-white p-2.5 shadow-sm ring-1 ring-slate-200">
+        <ul className="space-y-2.5 rounded-b-xl bg-white dark:bg-slate-900 p-2.5 shadow-sm ring-1 ring-slate-200 dark:ring-slate-700">
           {results.map((child) => (
             <li key={child.childId}>
               <StudentCard child={child} onOpen={setSelected} />
